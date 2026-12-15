@@ -8,15 +8,40 @@ export interface FeaturedWork {
   coverMark: string
 }
 
-export interface Reflection {
-  id: number
-  title: string
-  author: string
-  excerpt: string
-  date: string
-  category: string
-  audio?: boolean
+export type ReflectionCategory =
+  | 'Esperança'
+  | 'Vida quotidiana'
+  | 'Descanso'
+  | 'Oração'
+  | 'Comunidade'
+  | 'Palavra'
+
+export interface ReflectionAuthor {
+  name: string
+  photo: string
 }
+
+interface ReflectionBase {
+  id: string
+  title: string
+  author: ReflectionAuthor
+  excerpt: string
+  publishedAt: string
+  category: ReflectionCategory
+}
+
+export type Reflection =
+  | (ReflectionBase & {
+      type: 'written'
+      fullContent: string[]
+    })
+  | (ReflectionBase & {
+      type: 'audio'
+      duration: string
+      audioUrl?: string
+    })
+
+export type ReflectionTypeFilter = 'all' | Reflection['type']
 
 export interface DemonstrationAuthor {
   id: number

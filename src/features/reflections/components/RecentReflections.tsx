@@ -1,37 +1,41 @@
-import { Mic, MoveRight, Play } from 'lucide-react'
+import { Mic, MoveRight } from 'lucide-react'
 import SectionHeading from '../../../components/common/SectionHeading'
-import type { Reflection } from '../../../types/content'
-
-const reflections: Reflection[] = [
-  { id: 1, title: 'Quando a esperança parece distante', author: 'Pessoa demonstrativa', excerpt: 'Há momentos em que a fé não elimina o silêncio, mas nos ensina a ouvir com mais atenção.', date: '12 de Dezembro', category: 'Esperança', audio: true },
-  { id: 2, title: 'Pequenos sinais de graça', author: 'Pessoa demonstrativa', excerpt: 'A presença de Deus também aparece nas tarefas simples e nas pessoas que encontramos.', date: '9 de Dezembro', category: 'Vida quotidiana' },
-  { id: 3, title: 'Aprender a descansar', author: 'Pessoa demonstrativa', excerpt: 'Descansar é confiar que o cuidado de Deus continua mesmo quando fazemos uma pausa.', date: '5 de Dezembro', category: 'Descanso', audio: true },
-]
+import { reflections } from '../data/reflections'
+import { formatReflectionDate } from '../utils/formatReflectionDate'
 
 export default function RecentReflections() {
+  const recentReflections = reflections.slice(0, 3)
+
   return (
     <section className="section reflections-section" id="reflexoes">
       <div className="container">
         <SectionHeading eyebrow="Reflexões recentes" title="Palavras breves, significados duradouros" actionLabel="Todas as reflexões" actionHref="/reflexoes" />
         <div className="reflections-layout">
           <div className="reflection-list">
-            {reflections.map((reflection) => (
+            {recentReflections.map((reflection, index) => (
               <article className="reflection-card" key={reflection.id}>
-                {reflection.audio ? (
-                  <button className="audio-button" type="button" aria-label={`Ouvir reflexão: ${reflection.title}`}>
-                    <Play size={17} fill="currentColor" />
-                  </button>
+                {reflection.type === 'audio' ? (
+                  <span className="reflection-number reflection-audio-marker">
+                    <Mic size={17} aria-hidden="true" />
+                  </span>
                 ) : (
-                  <span className="reflection-number">0{reflection.id}</span>
+                  <span className="reflection-number">{String(index + 1).padStart(2, '0')}</span>
                 )}
                 <div>
                   <div className="reflection-meta">
                     <span>{reflection.category}</span>
-                    <time>{reflection.date}</time>
+                    <span className="reflection-media-label">
+                      {reflection.type === 'written'
+                        ? 'Escrita'
+                        : `Áudio · ${reflection.duration}`}
+                    </span>
+                    <time dateTime={reflection.publishedAt}>
+                      {formatReflectionDate(reflection.publishedAt)}
+                    </time>
                   </div>
                   <h3>{reflection.title}</h3>
                   <p>{reflection.excerpt}</p>
-                  <span className="reflection-author">Por {reflection.author}</span>
+                  <span className="reflection-author">Por {reflection.author.name}</span>
                 </div>
               </article>
             ))}

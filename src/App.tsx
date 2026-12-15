@@ -4,6 +4,7 @@ import Home from './pages/Home'
 import Biblioteca from './pages/Biblioteca'
 import BibliotecaObra from './pages/BibliotecaObra'
 import LeitorObra from './pages/LeitorObra'
+import Reflexoes from './pages/Reflexoes'
 
 function App() {
   return (
@@ -16,7 +17,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/biblioteca/:workId" element={<BibliotecaObra />} />
         <Route path="/biblioteca" element={<Biblioteca />} />
-        <Route path="/reflexoes" element={<Home />} />
+        <Route path="/reflexoes" element={<Reflexoes />} />
         <Route path="/comunidade" element={<Home />} />
         <Route path="/explorar" element={<Home />} />
         <Route path="*" element={<Navigate to="/" replace />} />
