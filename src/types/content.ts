@@ -17,6 +17,7 @@ export type ReflectionCategory =
   | 'Palavra'
 
 export interface ReflectionAuthor {
+  id: number
   name: string
   photo: string
 }

@@ -8,7 +8,11 @@ interface ReflectionCardProps {
 
 export default function ReflectionCard({ reflection }: ReflectionCardProps) {
   return (
-    <article className="reflection-feed-card">
+    <article
+      className="reflection-feed-card"
+      id={`reflexion-${reflection.id}`}
+      tabIndex={-1}
+    >
       <header className="reflection-feed-card-header">
         <div className="reflection-feed-author">
           <img

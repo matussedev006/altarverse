@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import ReflectionCard from '../features/reflections/components/ReflectionCard'
 import ReflectionFilters from '../features/reflections/components/ReflectionFilters'
 import { reflections } from '../features/reflections/data/reflections'
@@ -8,9 +9,20 @@ import type {
 } from '../types/content'
 
 export default function Reflexoes() {
+  const location = useLocation()
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<'Todas' | ReflectionCategory>('Todas')
   const [selectedType, setSelectedType] = useState<ReflectionTypeFilter>('all')
+
+  useEffect(() => {
+    if (!location.hash) return
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(location.hash.slice(1))
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'start' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [location.hash])
 
   const filteredReflections = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('pt-PT')

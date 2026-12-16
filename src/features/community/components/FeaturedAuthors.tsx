@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import SectionHeading from '../../../components/common/SectionHeading'
 import { demonstrationAuthors } from '../data/authors'
 
@@ -18,9 +19,9 @@ export default function FeaturedAuthors() {
                 <p>{author.biography}</p>
                 <span className="author-works">{author.works} obras demonstrativas</span>
               </div>
-              <a href="/comunidade" aria-label={`Ver perfil demonstrativo de ${author.name}`}>
+              <Link to={`/comunidade#author-${author.id}`} aria-label={`Ver perfil demonstrativo de ${author.name}`}>
                 <ArrowRight size={18} />
-              </a>
+              </Link>
             </article>
           ))}
         </div>
