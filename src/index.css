@@ -4019,6 +4019,28 @@ h3 {
   text-align: center;
 }
 
+.auth-secondary-action a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-secondary-action a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-login-links {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 12px;
+}
+
+.auth-placeholder-link {
+  color: var(--text-soft);
+  cursor: default;
+}
+
 .auth-back-link {
   display: block;
   width: fit-content;

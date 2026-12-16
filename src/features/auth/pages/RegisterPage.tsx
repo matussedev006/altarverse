@@ -368,7 +368,7 @@ export default function RegisterPage() {
 
         {!partialRegistration && (
           <p className="auth-secondary-action">
-            Já tem conta? A opção de início de sessão ainda não está disponível.
+            Já tem conta? <Link to="/login">Entrar</Link>
           </p>
         )}
         <Link className="auth-back-link" to="/">

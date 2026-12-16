@@ -7,6 +7,7 @@ import { useAuth } from '../context/useAuth'
 interface VerifyEmailLocationState {
   email?: unknown
   emailSent?: unknown
+  loginRequiresVerification?: unknown
 }
 
 function isVerifyEmailLocationState(value: unknown): value is VerifyEmailLocationState {
@@ -24,6 +25,7 @@ export default function VerifyEmailPage() {
   const emailFromState = typeof state?.email === 'string' ? state.email : null
   const email = emailFromState ?? user?.email ?? null
   const emailWasSent = state?.emailSent === true
+  const loginRequiresVerification = state?.loginRequiresVerification === true
 
   async function handleSignOut() {
     setIsSigningOut(true)
@@ -48,6 +50,12 @@ export default function VerifyEmailPage() {
             Enviámos uma mensagem de verificação
             {email ? <> para <strong>{email}</strong></> : ''}. Abra-a para concluir a criação da
             conta.
+          </p>
+        ) : loginRequiresVerification ? (
+          <p className="auth-intro">
+            O endereço de email desta conta ainda não está verificado. Verifique a sua caixa de
+            entrada para concluir a confirmação
+            {email ? <> de <strong>{email}</strong></> : ''}.
           </p>
         ) : (
           <p className="auth-intro">
