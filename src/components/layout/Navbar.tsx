@@ -43,7 +43,13 @@ export default function Navbar() {
           <div className="nav-actions">
             <ThemeToggle />
             <button className="button button-ghost" type="button">Entrar</button>
-            <button className="button button-primary" type="button">Criar conta</button>
+            <Link
+              className="button button-primary"
+              to="/registar"
+              onClick={() => setOpen(false)}
+            >
+              Criar conta
+            </Link>
           </div>
         </nav>
       </div>

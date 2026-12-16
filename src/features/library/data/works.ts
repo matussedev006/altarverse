@@ -28,6 +28,7 @@ export const libraryWorks: LibraryWork[] = [
     coverSubtitle: 'no caminho',
     language: 'Português',
     publicationStatus: 'Publicado',
+    publishedAt: '2026-12-10',
     volumes: [
       {
         id: 'luzes-volume-1',
@@ -53,6 +54,7 @@ export const libraryWorks: LibraryWork[] = [
     coverSubtitle: 'da esperança',
     language: 'Português',
     publicationStatus: 'Publicado',
+    publishedAt: '2026-12-07',
     volumes: [
       {
         id: 'caminhos-volume-1',
@@ -85,6 +87,7 @@ export const libraryWorks: LibraryWork[] = [
     coverTitle: 'A PALAVRA',
     coverSubtitle: 'em nós',
     language: 'Português',
+    publishedAt: '2026-12-03',
     volumes: [
       {
         id: 'palavra-volume-1',
@@ -133,6 +136,7 @@ export const libraryWorks: LibraryWork[] = [
     coverSubtitle: 'partilhada',
     language: 'Português',
     publicationStatus: 'Publicado',
+    publishedAt: '2026-11-26',
     volumes: [
       {
         id: 'mesa-volume-1',
@@ -158,6 +162,7 @@ export const libraryWorks: LibraryWork[] = [
     coverSubtitle: 'recomeça',
     language: 'Português',
     publicationStatus: 'Publicado',
+    publishedAt: '2026-11-22',
     volumes: [
       {
         id: 'recomeca-volume-1',
@@ -182,6 +187,7 @@ export const libraryWorks: LibraryWork[] = [
     coverSubtitle: 'em meio à tempestade',
     language: 'Português',
     publicationStatus: 'Publicado',
+    publishedAt: '2026-11-18',
     volumes: [
       {
         id: 'firme-volume-1',
@@ -206,6 +212,7 @@ export const libraryWorks: LibraryWork[] = [
     coverSubtitle: 'para dias comuns',
     language: 'Português',
     publicationStatus: 'Publicado',
+    publishedAt: '2026-11-14',
     volumes: [
       {
         id: 'oracao-volume-1',

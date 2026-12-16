@@ -74,6 +74,7 @@ export interface LibraryWork {
   coverSubtitle: string
   language: string
   publicationStatus?: 'Publicado' | 'Em preparação'
+  publishedAt?: string
   volumes: PublicationVolume[]
 }
 
