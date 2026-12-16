@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { signInWithEmailAndPassword } from 'firebase/auth'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { firebaseAuth } from '../../../config/firebase'
+import { getGoogleAuthErrorMessage, signInWithGoogle } from '../services/googleAuth'
+import { getSafeReturnPath } from '../utils/returnTo'
 
 type LoginField = 'email' | 'password'
 type LoginFieldErrors = Partial<Record<LoginField, string>>
@@ -57,12 +59,15 @@ function validateForm(email: string, password: string): LoginFieldErrors {
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const intendedPath = getSafeReturnPath(location.state) ?? '/'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({})
   const [formError, setFormError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false)
 
   function clearFieldError(field: LoginField) {
     setFieldErrors((current) => ({ ...current, [field]: undefined }))
@@ -71,6 +76,7 @@ export default function LoginPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (isSubmitting || isGoogleSubmitting) return
     setFormError('')
 
     const errors = validateForm(email, password)
@@ -88,7 +94,7 @@ export default function LoginPage() {
       )
 
       if (credential.user.emailVerified) {
-        navigate('/', { replace: true })
+        navigate(intendedPath, { replace: true })
       } else {
         navigate('/registar/verificar-email', {
           replace: true,
@@ -96,6 +102,7 @@ export default function LoginPage() {
             email: credential.user.email ?? normalizedEmail,
             emailSent: false,
             loginRequiresVerification: true,
+            from: intendedPath,
           },
         })
       }
@@ -103,6 +110,33 @@ export default function LoginPage() {
       setFormError(getLoginError(error))
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    if (isSubmitting || isGoogleSubmitting) return
+    setFormError('')
+    setIsGoogleSubmitting(true)
+
+    try {
+      const credential = await signInWithGoogle()
+      if (credential.user.emailVerified) {
+        navigate(intendedPath, { replace: true })
+      } else {
+        navigate('/registar/verificar-email', {
+          replace: true,
+          state: {
+            email: credential.user.email,
+            emailSent: false,
+            loginRequiresVerification: true,
+            from: intendedPath,
+          },
+        })
+      }
+    } catch (error: unknown) {
+      setFormError(getGoogleAuthErrorMessage(error))
+    } finally {
+      setIsGoogleSubmitting(false)
     }
   }
 
@@ -172,9 +206,13 @@ export default function LoginPage() {
           </div>
 
           <div className="auth-login-links">
-            <span className="auth-placeholder-link" aria-disabled="true">
-              Esqueceu-se da palavra-passe? (indisponível)
-            </span>
+            <Link
+              className="auth-placeholder-link"
+              to="/recuperar-palavra-passe"
+              state={{ from: intendedPath }}
+            >
+              Esqueceu-se da palavra-passe?
+            </Link>
           </div>
 
           {formError && (
@@ -186,15 +224,30 @@ export default function LoginPage() {
           <button
             className="button button-primary auth-submit"
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isGoogleSubmitting}
           >
             {isSubmitting && <LoaderCircle className="auth-spinner" size={18} aria-hidden="true" />}
             {isSubmitting ? 'A iniciar sessão…' : 'Iniciar sessão'}
           </button>
         </form>
 
+        <div className="auth-provider-separator" aria-hidden="true">
+          <span>ou</span>
+        </div>
+        <button
+          className="button button-outline auth-google-button"
+          type="button"
+          onClick={handleGoogleSignIn}
+          disabled={isSubmitting || isGoogleSubmitting}
+        >
+          {isGoogleSubmitting && (
+            <LoaderCircle className="auth-spinner" size={18} aria-hidden="true" />
+          )}
+          {isGoogleSubmitting ? 'A ligar ao Google…' : 'Continuar com Google'}
+        </button>
+
         <p className="auth-secondary-action">
-          Ainda não tem conta? <Link to="/registar">Criar conta</Link>
+          Ainda não tem conta? <Link to="/registar" state={{ from: intendedPath }}>Criar conta</Link>
         </p>
         <Link className="auth-back-link" to="/">
           Voltar ao início

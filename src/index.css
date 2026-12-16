@@ -4038,7 +4038,68 @@ h3 {
 
 .auth-placeholder-link {
   color: var(--text-soft);
-  cursor: default;
+  text-decoration: none;
+}
+
+.auth-placeholder-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-route-loading {
+  min-height: 45vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.auth-route-loading svg {
+  color: var(--accent);
+  animation: auth-spin 900ms linear infinite;
+}
+
+.auth-provider-separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.auth-provider-separator::before,
+.auth-provider-separator::after {
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+  content: '';
+}
+
+.auth-google-button {
+  width: 100%;
+  min-height: 48px;
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.auth-google-button:hover:not(:disabled) {
+  background: var(--surface-soft);
+}
+
+.auth-google-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.auth-feedback-success {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--text);
 }
 
 .auth-back-link {

@@ -6,8 +6,10 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { firebaseAuth } from '../../../config/firebase'
+import { getGoogleAuthErrorMessage, signInWithGoogle } from '../services/googleAuth'
+import { getSafeReturnPath } from '../utils/returnTo'
 
 type FieldName = 'fullName' | 'email' | 'password' | 'confirmPassword' | 'acceptTerms'
 type FieldErrors = Partial<Record<FieldName, string>>
@@ -87,6 +89,8 @@ function validateForm(
 
 export default function RegisterPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const intendedPath = getSafeReturnPath(location.state) ?? '/'
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -99,6 +103,7 @@ export default function RegisterPage() {
   const [partialRegistration, setPartialRegistration] = useState<PartialRegistration | null>(null)
   const [partialActionError, setPartialActionError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false)
   const [isSigningOut, setIsSigningOut] = useState(false)
 
   function clearFieldError(field: FieldName) {
@@ -108,6 +113,7 @@ export default function RegisterPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (isSubmitting || isGoogleSubmitting) return
     setFormError('')
     setPartialRegistration(null)
 
@@ -137,7 +143,7 @@ export default function RegisterPage() {
       await sendEmailVerification(credential.user)
 
       navigate('/registar/verificar-email', {
-        state: { email: credential.user.email, emailSent: true },
+        state: { email: credential.user.email, emailSent: true, from: intendedPath },
       })
     } catch (error: unknown) {
       if (stage === 'create') {
@@ -147,6 +153,40 @@ export default function RegisterPage() {
       }
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    if (isSubmitting || isGoogleSubmitting) return
+    if (!acceptedTerms) {
+      setFieldErrors((current) => ({
+        ...current,
+        acceptTerms: 'É necessário aceitar os Termos e Condições e a Política de Privacidade.',
+      }))
+      return
+    }
+
+    setFormError('')
+    setIsGoogleSubmitting(true)
+    try {
+      const credential = await signInWithGoogle()
+      if (credential.user.emailVerified) {
+        navigate(intendedPath, { replace: true })
+      } else {
+        navigate('/registar/verificar-email', {
+          replace: true,
+          state: {
+            email: credential.user.email,
+            emailSent: false,
+            loginRequiresVerification: true,
+            from: intendedPath,
+          },
+        })
+      }
+    } catch (error: unknown) {
+      setFormError(getGoogleAuthErrorMessage(error))
+    } finally {
+      setIsGoogleSubmitting(false)
     }
   }
 
@@ -358,7 +398,7 @@ export default function RegisterPage() {
             <button
               className="button button-primary auth-submit"
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isGoogleSubmitting}
             >
               {isSubmitting && <LoaderCircle className="auth-spinner" size={18} aria-hidden="true" />}
               {isSubmitting ? 'A criar conta…' : 'Criar conta'}
@@ -367,8 +407,27 @@ export default function RegisterPage() {
         )}
 
         {!partialRegistration && (
+          <>
+            <div className="auth-provider-separator" aria-hidden="true">
+              <span>ou</span>
+            </div>
+            <button
+              className="button button-outline auth-google-button"
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={isSubmitting || isGoogleSubmitting}
+            >
+              {isGoogleSubmitting && (
+                <LoaderCircle className="auth-spinner" size={18} aria-hidden="true" />
+              )}
+              {isGoogleSubmitting ? 'A ligar ao Google…' : 'Continuar com Google'}
+            </button>
+          </>
+        )}
+
+        {!partialRegistration && (
           <p className="auth-secondary-action">
-            Já tem conta? <Link to="/login">Entrar</Link>
+            Já tem conta? <Link to="/login" state={{ from: intendedPath }}>Entrar</Link>
           </p>
         )}
         <Link className="auth-back-link" to="/">
