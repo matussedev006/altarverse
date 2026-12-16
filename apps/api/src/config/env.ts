@@ -63,8 +63,32 @@ function parseCorsOrigins(value: string | undefined): string[] {
   return [...new Set(origins)]
 }
 
+function parseDatabaseUrl(value: string | undefined): string {
+  if (!value?.trim()) {
+    throw new Error('Missing required environment variable DATABASE_URL.')
+  }
+
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    throw new Error('DATABASE_URL must be a valid PostgreSQL connection URL.')
+  }
+
+  if (
+    (url.protocol !== 'postgres:' && url.protocol !== 'postgresql:') ||
+    !url.hostname ||
+    !url.pathname.slice(1)
+  ) {
+    throw new Error('DATABASE_URL must be a valid PostgreSQL connection URL.')
+  }
+
+  return value
+}
+
 export const config = {
   port: parsePort(process.env.PORT),
   nodeEnvironment: parseNodeEnvironment(process.env.NODE_ENV),
   corsOrigins: parseCorsOrigins(process.env.CORS_ORIGIN),
+  databaseUrl: parseDatabaseUrl(process.env.DATABASE_URL),
 }

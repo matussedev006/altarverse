@@ -1,8 +1,8 @@
 import cors from 'cors'
 import express from 'express'
 import { config } from './config/env.ts'
+import { healthRouter } from './modules/health/health.routes.ts'
 import { errorHandler } from './shared/middleware/errorHandler.ts'
-import { healthRouter } from './shared/routes/health.ts'
 
 export const app = express()
 
