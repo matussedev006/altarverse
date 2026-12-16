@@ -7,6 +7,7 @@ import LeitorObra from './pages/LeitorObra'
 import Reflexoes from './pages/Reflexoes'
 import Comunidade from './pages/Comunidade'
 import Explorar from './pages/Explorar'
+import LoginPage from './features/auth/pages/LoginPage'
 import RegisterPage from './features/auth/pages/RegisterPage'
 import VerifyEmailPage from './features/auth/pages/VerifyEmailPage'
 
@@ -24,6 +25,7 @@ function App() {
         <Route path="/reflexoes" element={<Reflexoes />} />
         <Route path="/comunidade" element={<Comunidade />} />
         <Route path="/explorar" element={<Explorar />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/registar" element={<RegisterPage />} />
         <Route path="/registar/verificar-email" element={<VerifyEmailPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
