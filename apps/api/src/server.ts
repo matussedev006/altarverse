@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import './config/firebaseAdmin.ts'
 import { app } from './app.ts'
 import { config } from './config/env.ts'
 import { prisma } from './db/prisma.ts'

@@ -20,7 +20,9 @@ import type {
   ReaderFontScale,
   ReadingTheme,
 } from '../types/content'
-import { libraryWorks } from '../features/library/data/works'
+import { useWorkReading } from '../features/library/hooks/usePublicWork'
+import { toDisplayLibraryWork } from '../features/library/services/works'
+import { ApiError } from '../services/apiClient'
 
 const readerFontScales: ReaderFontScale[] = [0, 1, 2, 3, 4]
 
@@ -110,11 +112,41 @@ export default function LeitorObra() {
   const location = useLocation()
   const navigationType = useNavigationType()
   const navigate = useNavigate()
-  const work = libraryWorks.find((item) => item.id === workId)
+  const { reading, loading, error } = useWorkReading(workId)
+  const work = reading ? toDisplayLibraryWork(reading.work) : undefined
+  const readingVolumes = useMemo<PublicationVolume[]>(() => {
+    if (!reading) return []
+
+    const volumes: PublicationVolume[] = reading.volumes.map((volume) => ({
+      id: volume.id,
+      title: volume.title,
+      chapters: volume.chapters.map((chapter) => ({
+        id: chapter.id,
+        title: chapter.title,
+        content: [chapter.content],
+      })),
+    }))
+
+    if (reading.independentChapters.length > 0) {
+      volumes.push({
+        id: 'independent-chapters',
+        title: 'Capítulos independentes',
+        chapters: reading.independentChapters.map((chapter) => ({
+          id: chapter.id,
+          title: chapter.title,
+          content: [chapter.content],
+        })),
+      })
+    }
+
+    return volumes
+  }, [reading])
+  if (work && reading) work.volumes = readingVolumes
+
   const chapterEntries = useMemo<ChapterEntry[]>(
     () =>
       work
-        ? work.volumes.flatMap((volume) =>
+        ? readingVolumes.flatMap((volume) =>
             volume.chapters.map((chapter, index) => ({
               chapter,
               volume,
@@ -123,14 +155,23 @@ export default function LeitorObra() {
             })),
           ).map((entry, index) => ({ ...entry, order: index }))
         : [],
-    [work],
+    [readingVolumes, work],
   )
-  const currentEntry = chapterEntries.find((entry) => entry.chapter.id === chapterId)
-  const currentOrder = currentEntry?.order ?? -1
-  const previousEntry = currentOrder > 0 ? chapterEntries[currentOrder - 1] : undefined
+  const currentEntry =
+    chapterId === '_'
+      ? chapterEntries[0]
+      : chapterEntries.find((entry) => entry.chapter.id === chapterId)
+  const sameVolumeEntries = currentEntry
+    ? chapterEntries.filter((entry) => entry.volume.id === currentEntry.volume.id)
+    : []
+  const sameVolumeIndex = currentEntry
+    ? sameVolumeEntries.findIndex((entry) => entry.chapter.id === currentEntry.chapter.id)
+    : -1
+  const previousEntry =
+    sameVolumeIndex > 0 ? sameVolumeEntries[sameVolumeIndex - 1] : undefined
   const nextEntry =
-    currentOrder >= 0 && currentOrder < chapterEntries.length - 1
-      ? chapterEntries[currentOrder + 1]
+    sameVolumeIndex >= 0 && sameVolumeIndex < sameVolumeEntries.length - 1
+      ? sameVolumeEntries[sameVolumeIndex + 1]
       : undefined
   const [initialSettings] = useState(() => {
     try {
@@ -283,6 +324,32 @@ export default function LeitorObra() {
     })
   }, [currentEntry, navigate, persistProgress, work])
 
+  if (loading) {
+    return (
+      <ReaderError
+        title="A carregar a obra…"
+        description="Estamos a obter a versão publicada para leitura."
+      />
+    )
+  }
+
+  if (error) {
+    const message =
+      error instanceof ApiError && error.status === 401
+        ? 'A sua sessão não permite esta leitura. Inicie sessão novamente.'
+        : error instanceof ApiError && error.status === 404
+          ? 'Esta obra não está publicada ou já não está disponível.'
+          : error instanceof Error
+            ? error.message
+            : 'Não foi possível carregar o conteúdo da obra.'
+    return (
+      <ReaderError
+        title="Não foi possível abrir a leitura."
+        description={message}
+      />
+    )
+  }
+
   if (!work) {
     return (
       <ReaderError
@@ -384,10 +451,6 @@ export default function LeitorObra() {
             {currentEntry.chapter.content.map((paragraph, index) => (
               <p key={`${currentEntry.chapter.id}-paragraph-${index}`}>{paragraph}</p>
             ))}
-            <p>
-              Este texto faz parte de uma publicação demonstrativa da AltarVerse e
-              serve para apresentar a experiência de leitura.
-            </p>
           </div>
 
           <nav className="reader-chapter-navigation" aria-label="Navegação entre capítulos">

@@ -1,3 +1,5 @@
+import { getFirebaseAdminSettings } from './firebaseAdminSettings.ts'
+
 const supportedNodeEnvironments = ['development', 'test', 'production'] as const
 
 type NodeEnvironment = (typeof supportedNodeEnvironments)[number]
@@ -86,9 +88,12 @@ function parseDatabaseUrl(value: string | undefined): string {
   return value
 }
 
+const nodeEnvironment = parseNodeEnvironment(process.env.NODE_ENV)
+getFirebaseAdminSettings(nodeEnvironment)
+
 export const config = {
   port: parsePort(process.env.PORT),
-  nodeEnvironment: parseNodeEnvironment(process.env.NODE_ENV),
+  nodeEnvironment,
   corsOrigins: parseCorsOrigins(process.env.CORS_ORIGIN),
   databaseUrl: parseDatabaseUrl(process.env.DATABASE_URL),
 }

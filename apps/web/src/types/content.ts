@@ -65,7 +65,7 @@ export interface LibraryWork {
   id: string
   title: string
   author: DemonstrationAuthor
-  category: LibraryCategory
+  category: LibraryCategory | string
   description: string
   keywords: string[]
   featured: boolean

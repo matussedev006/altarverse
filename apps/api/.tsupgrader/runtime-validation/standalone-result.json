@@ -1,0 +1,196 @@
+{
+  "planHash": "86836eb1ca686227ec708d79301c01251d3b645fb79c3cf93f8e52e3783bcbc5",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-17T15:02:41.3141634Z",
+  "retryCount": 1,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 30036,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "backend-typecheck",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E altarverse-api@0.1.0 typecheck\r\n\u003E npm run contracts:build \u0026\u0026 npm run prisma:generate \u0026\u0026 tsc --noEmit -p tsconfig.json\r\n\r\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E altarverse-api@0.1.0 contracts:build\r\n\u003E npm --prefix ../../packages/contracts run build\r\n\r\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E @altarverse/contracts@0.1.0 build\r\n\u003E tsc -p tsconfig.json\r\n\r\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E altarverse-api@0.1.0 prisma:generate\r\n\u003E prisma generate\r\n\r\nLoaded Prisma config from prisma.config.ts.\r\n\r\nPrisma schema loaded from prisma\\schema.prisma.\r\n\r\n\u2714 Generated Prisma Client (7.10.1) to .\\src\\generated\\prisma in 148ms\r\n\r\n",
+        "durationMs": 6602
+      },
+      {
+        "name": "backend-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E altarverse-api@0.1.0 build\r\n\u003E npm run contracts:build \u0026\u0026 npm run prisma:generate \u0026\u0026 tsc -p tsconfig.build.json\r\n\r\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E altarverse-api@0.1.0 contracts:build\r\n\u003E npm --prefix ../../packages/contracts run build\r\n\r\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E @altarverse/contracts@0.1.0 build\r\n\u003E tsc -p tsconfig.json\r\n\r\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E altarverse-api@0.1.0 prisma:generate\r\n\u003E prisma generate\r\n\r\nLoaded Prisma config from prisma.config.ts.\r\n\r\nPrisma schema loaded from prisma\\schema.prisma.\r\n\r\n\u2714 Generated Prisma Client (7.10.1) to .\\src\\generated\\prisma in 202ms\r\n\r\n",
+        "durationMs": 5849
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E altarverse-api@0.1.0 test\r\n\u003E npm run prisma:generate \u0026\u0026 vitest run\r\n\r\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E altarverse-api@0.1.0 prisma:generate\r\n\u003E prisma generate\r\n\r\nLoaded Prisma config from prisma.config.ts.\r\n\r\nPrisma schema loaded from prisma\\schema.prisma.\r\n\r\n\u2714 Generated Prisma Client (7.10.1) to .\\src\\generated\\prisma in 157ms\r\n\r\n\r\n RUN  v5.1.2 E:/AvltarVerse/apps/api\r\n\r\n\r\n Test Files  2 passed (2)\r\n      Tests  19 passed (19)\r\n   Start at  17:02:33\r\n   Duration  1.80s (tests 68%, import 23%, transform 8%, worker 1%)\r\n\r\n",
+        "durationMs": 7112,
+        "testResults": {
+          "testFramework": "vitest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 19,
+          "testsPassed": 19,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "api-health-is-public",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n{\u0022status\u0022:\u0022ok\u0022,\u0022service\u0022:\u0022altarverse-api\u0022,\u0022timestamp\u0022:\u00222026-12-17T15:02:41.299Z\u0022}\n--- server output ---\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm.\r\n\r\n\u003E altarverse-api@0.1.0 start\r\n\u003E node --env-file-if-exists=.env dist/server.js\r\n\r\nAPI database connection established.\r\nAltarVerse API listening on port 3010.\r\n",
+        "durationMs": 5628
+      }
+    ],
+    "executions": [
+      {
+        "source": "setup[0]",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "ci"
+        ],
+        "cwd": "E:\\AvltarVerse\\apps\\api",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.13.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "11.8.0",
+        "cleanup": {
+          "RootProcessId": 9532,
+          "Completed": true,
+          "ProcessesObserved": 13,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "backend-typecheck",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "typecheck"
+        ],
+        "cwd": "E:\\AvltarVerse\\apps\\api",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.13.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "11.8.0",
+        "cleanup": {
+          "RootProcessId": 19648,
+          "Completed": true,
+          "ProcessesObserved": 24,
+          "ProcessesTerminated": 2,
+          "Failure": null
+        }
+      },
+      {
+        "source": "backend-build",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "E:\\AvltarVerse\\apps\\api",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.13.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "11.8.0",
+        "cleanup": {
+          "RootProcessId": 17088,
+          "Completed": true,
+          "ProcessesObserved": 24,
+          "ProcessesTerminated": 2,
+          "Failure": null
+        }
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "test"
+        ],
+        "cwd": "E:\\AvltarVerse\\apps\\api",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.13.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "11.8.0",
+        "cleanup": {
+          "RootProcessId": 7964,
+          "Completed": true,
+          "ProcessesObserved": 16,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "api-health-is-public",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "run",
+          "start"
+        ],
+        "cwd": "E:\\AvltarVerse\\apps\\api",
+        "env": {
+          "NODE_ENV": "development",
+          "CORS_ORIGIN": "http://localhost:5173",
+          "PORT": "3010"
+        },
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v24.13.1",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "11.8.0",
+        "cleanup": {
+          "RootProcessId": 336,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 5,
+          "Failure": null
+        }
+      }
+    ]
+  }
+}

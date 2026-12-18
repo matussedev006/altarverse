@@ -1,8 +1,19 @@
 import { z } from 'zod'
 
-export const idSchema = z.string().trim().min(1).max(128)
+export const idSchema = z.string().trim().min(1).max(128).regex(/^[A-Za-z0-9_-]+$/)
 export const isoDateTimeSchema = z.string().datetime({ offset: true })
 export const nonEmptyTextSchema = z.string().trim().min(1).max(10000)
+
+export const workVersionStatusSchema = z.enum([
+  'DRAFT',
+  'PENDING_REVIEW',
+  'CHANGES_REQUESTED',
+  'PUBLISHED',
+  'REJECTED',
+  'ARCHIVED',
+])
+
+export type WorkVersionStatus = z.infer<typeof workVersionStatusSchema>
 
 export const publicAuthorSummarySchema = z.object({
   id: idSchema,
@@ -31,29 +42,95 @@ export type ActivateAuthorProfileResponse = z.infer<typeof activateAuthorProfile
 export const createWorkInputSchema = z.object({
   title: z.string().trim().min(1).max(300),
   description: z.string().trim().min(1).max(10000),
-  publicationStatus: z.string().trim().min(1).max(100),
-  publishedAt: isoDateTimeSchema.optional(),
 }).strict()
 
 export const updateWorkInputSchema = createWorkInputSchema.partial()
 export type CreateWorkInput = z.infer<typeof createWorkInputSchema>
 export type UpdateWorkInput = z.infer<typeof updateWorkInputSchema>
 
+export const publicPublishedVersionSummarySchema = z.object({
+  versionNumber: z.number().int().min(1),
+  publishedAt: isoDateTimeSchema.nullable(),
+}).strict()
+
+export type PublicPublishedVersionSummary = z.infer<
+  typeof publicPublishedVersionSummarySchema
+>
+
 export const publicWorkResponseSchema = z.object({
   id: idSchema,
   title: z.string().trim().min(1).max(300),
   description: z.string().trim().min(1).max(10000),
-  publicationStatus: z.string().trim().min(1).max(100),
-  publishedAt: isoDateTimeSchema.nullable(),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
+  currentPublishedVersion: publicPublishedVersionSummarySchema,
   author: publicAuthorSummarySchema,
 }).strict()
 
 export type PublicWorkResponse = z.infer<typeof publicWorkResponseSchema>
 
-export const createVolumeInputSchema = z.object({
+/**
+ * Cursor is an exclusive ID boundary; it need not identify an existing work.
+ */
+export const publicWorksListQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+  cursor: idSchema.optional(),
+}).strict()
+
+export type PublicWorksListQuery = z.infer<typeof publicWorksListQuerySchema>
+
+export const publicWorksListResponseSchema = z.object({
+  items: z.array(publicWorkResponseSchema),
+  pagination: z.object({
+    limit: z.number().int().min(1).max(50),
+    nextCursor: idSchema.nullable(),
+  }).strict(),
+}).strict()
+
+export type PublicWorksListResponse = z.infer<typeof publicWorksListResponseSchema>
+
+export const workReadingChapterSchema = z.object({
+  id: idSchema,
+  title: z.string().trim().min(1).max(300),
+  position: z.number().int().min(0),
+  content: z.string(),
+}).strict()
+
+export type WorkReadingChapter = z.infer<typeof workReadingChapterSchema>
+
+export const workReadingVolumeSchema = z.object({
+  id: idSchema,
+  title: z.string().trim().min(1).max(300),
+  position: z.number().int().min(0),
+  chapters: z.array(workReadingChapterSchema),
+}).strict()
+
+export type WorkReadingVolume = z.infer<typeof workReadingVolumeSchema>
+
+export const workReadingResponseSchema = z.object({
+  work: publicWorkResponseSchema,
+  volumes: z.array(workReadingVolumeSchema),
+  independentChapters: z.array(workReadingChapterSchema),
+}).strict()
+
+export type WorkReadingResponse = z.infer<typeof workReadingResponseSchema>
+
+export const workVersionInternalResponseSchema = z.object({
+  id: idSchema,
   workId: idSchema,
+  versionNumber: z.number().int().min(1),
+  publicationStatus: workVersionStatusSchema,
+  publishedAt: isoDateTimeSchema.nullable(),
+  createdAt: isoDateTimeSchema,
+  updatedAt: isoDateTimeSchema,
+}).strict()
+
+export type WorkVersionInternalResponse = z.infer<
+  typeof workVersionInternalResponseSchema
+>
+
+export const createVolumeInputSchema = z.object({
+  workVersionId: idSchema,
   title: z.string().trim().min(1).max(300),
   position: z.number().int().min(0),
 }).strict()
@@ -68,7 +145,7 @@ export type UpdateVolumeInput = z.infer<typeof updateVolumeInputSchema>
 
 export const volumeResponseSchema = z.object({
   id: idSchema,
-  workId: idSchema,
+  workVersionId: idSchema,
   title: z.string().trim().min(1).max(300),
   position: z.number().int().min(0),
   createdAt: isoDateTimeSchema,
@@ -78,7 +155,7 @@ export const volumeResponseSchema = z.object({
 export type VolumeResponse = z.infer<typeof volumeResponseSchema>
 
 export const createChapterInputSchema = z.object({
-  workId: idSchema,
+  workVersionId: idSchema,
   volumeId: idSchema.nullish(),
   title: z.string().trim().min(1).max(300),
   position: z.number().int().min(0),
@@ -97,7 +174,7 @@ export type UpdateChapterInput = z.infer<typeof updateChapterInputSchema>
 
 export const chapterResponseSchema = z.object({
   id: idSchema,
-  workId: idSchema,
+  workVersionId: idSchema,
   volumeId: idSchema.nullable(),
   title: z.string().trim().min(1).max(300),
   position: z.number().int().min(0),
@@ -109,7 +186,7 @@ export const chapterResponseSchema = z.object({
 export type ChapterResponse = z.infer<typeof chapterResponseSchema>
 
 export const createEditorialReviewAssignmentInputSchema = z.object({
-  workId: idSchema,
+  workVersionId: idSchema,
   reviewerId: idSchema,
   assignedByUserId: idSchema.optional(),
   reassignedFromId: idSchema.optional(),
@@ -126,7 +203,7 @@ export type UpdateEditorialReviewAssignmentInput =
 
 export const editorialReviewAssignmentResponseSchema = z.object({
   id: idSchema,
-  workId: idSchema,
+  workVersionId: idSchema,
   reviewerId: idSchema,
   assignedByUserId: idSchema.nullable(),
   reassignedFromId: idSchema.nullable(),

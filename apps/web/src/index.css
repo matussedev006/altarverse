@@ -1510,6 +1510,11 @@ h3 {
   color: var(--text-soft);
 }
 
+.library-load-more {
+  margin-top: 24px;
+  text-align: center;
+}
+
 @media (max-width: 1100px) {
   .library-featured-grid {
     grid-template-columns: 1fr;

@@ -1,13 +1,44 @@
-import { ArrowLeft, ArrowUpRight, BookOpen } from 'lucide-react'
+import { ArrowLeft, BookOpen } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import LibraryWorkCover from '../features/library/components/LibraryWorkCover'
-import { libraryWorks } from '../features/library/data/works'
+import { usePublicWork } from '../features/library/hooks/usePublicWork'
+import { toDisplayLibraryWork } from '../features/library/services/works'
+import { ApiError } from '../services/apiClient'
 
 export default function BibliotecaObra() {
   const { workId } = useParams<{ workId: string }>()
-  const work = libraryWorks.find((item) => item.id === workId)
+  const { work: publicWork, loading, error } = usePublicWork(workId)
 
-  if (!work) {
+  if (loading) {
+    return (
+      <section className="work-not-found container" role="status" aria-live="polite">
+        <p className="eyebrow">Biblioteca AltarVerse</p>
+        <h1>A carregar a obra…</h1>
+      </section>
+    )
+  }
+
+  if (error) {
+    const message =
+      error instanceof ApiError && error.status === 404
+        ? 'Esta obra não está publicada ou já não está disponível.'
+        : error instanceof Error
+          ? error.message
+          : 'Não foi possível carregar os detalhes da obra.'
+    return (
+      <section className="work-not-found container" role="alert">
+        <p className="eyebrow">Biblioteca AltarVerse</p>
+        <h1>Não encontrámos esta obra.</h1>
+        <p>{message}</p>
+        <Link className="button button-primary" to="/biblioteca">
+          <ArrowLeft size={17} aria-hidden="true" />
+          Regressar à Biblioteca
+        </Link>
+      </section>
+    )
+  }
+
+  if (!publicWork) {
     return (
       <section className="work-not-found container" role="status">
         <p className="eyebrow">Biblioteca AltarVerse</p>
@@ -21,7 +52,7 @@ export default function BibliotecaObra() {
     )
   }
 
-  const firstChapter = work.volumes[0]?.chapters[0]
+  const work = toDisplayLibraryWork(publicWork)
 
   return (
     <article className="work-detail-page">
@@ -56,55 +87,25 @@ export default function BibliotecaObra() {
               ) : null}
             </dl>
             <div className="work-reading-action">
-              {firstChapter ? (
-                <Link
-                  className="button button-primary button-large"
-                  to={`/biblioteca/${work.id}/ler/${firstChapter.id}`}
-                >
-                  <BookOpen size={18} aria-hidden="true" />
-                  Começar a ler
-                </Link>
-              ) : null}
-              <span className="work-demo-label">Obra demonstrativa</span>
+              <Link
+                className="button button-primary button-large"
+                to={`/biblioteca/${work.id}/ler/_`}
+              >
+                <BookOpen size={18} aria-hidden="true" />
+                Começar a ler
+              </Link>
+              <span className="work-demo-label">Leitura autenticada</span>
             </div>
           </div>
         </section>
 
         <section className="work-author" id="sobre-autor" aria-labelledby="work-author-title">
-          <div className="work-author-image">
-            <img
-              src={work.author.photo}
-              alt={`Fotografia ilustrativa do perfil demonstrativo ${work.author.name}`}
-            />
-          </div>
           <div className="work-author-copy">
             <p className="eyebrow">Quem escreveu</p>
             <h2 id="work-author-title">Sobre o autor</h2>
             <h3>{work.author.name}</h3>
             <p>{work.author.biography}</p>
-            <Link to="/comunidade#comunidade">
-              Conhecer autores da comunidade
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-        </section>
-
-        <section className="work-structure" aria-labelledby="work-structure-title">
-          <div className="work-structure-heading">
-            <p className="eyebrow">Por dentro da obra</p>
-            <h2 id="work-structure-title">Estrutura da publicação</h2>
-          </div>
-          <div className="work-volumes">
-            {work.volumes.map((volume) => (
-              <section className="work-volume" key={volume.id} aria-labelledby={`${volume.id}-title`}>
-                <h3 id={`${volume.id}-title`}>{volume.title}</h3>
-                <ol>
-                  {volume.chapters.map((chapter) => (
-                    <li key={chapter.id}>{chapter.title}</li>
-                  ))}
-                </ol>
-              </section>
-            ))}
+            <p>A biografia, fotografia e nome público ainda não estão disponíveis nesta resposta.</p>
           </div>
         </section>
 

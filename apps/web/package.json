@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@altarverse/contracts": "file:../../packages/contracts",
     "firebase": "^13.5.1",
     "lucide-react": "^1.92.0",
     "react": "^19.3.1",

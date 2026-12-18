@@ -8,6 +8,15 @@ datasource db {
   provider = "postgresql"
 }
 
+enum WorkVersionStatus {
+  DRAFT
+  PENDING_REVIEW
+  CHANGES_REQUESTED
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+}
+
 model User {
   id          String   @id @default(cuid())
   firebaseUid String   @unique
@@ -30,76 +39,94 @@ model AuthorProfile {
 }
 
 model Work {
-  id                String    @id @default(cuid())
-  authorProfileId   String
-  title             String
-  description       String    @db.Text
-  publicationStatus String
-  publishedAt       DateTime?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  id                        String    @id @default(cuid())
+  authorProfileId           String
+  currentPublishedVersionId String?
+  title                     String
+  description               String    @db.Text
+  archivedAt                DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
 
-  authorProfile     AuthorProfile               @relation(fields: [authorProfileId], references: [id], onDelete: Restrict)
+  authorProfile           AuthorProfile @relation(fields: [authorProfileId], references: [id], onDelete: Restrict)
+  versions                WorkVersion[] @relation("WorkVersions")
+  currentPublishedVersion WorkVersion?  @relation("CurrentPublishedVersion", fields: [id, currentPublishedVersionId], references: [workId, id], onDelete: Restrict)
+
+  @@unique([id, currentPublishedVersionId])
+}
+
+model WorkVersion {
+  id                String            @id @default(cuid())
+  workId            String
+  versionNumber     Int
+  publicationStatus WorkVersionStatus
+  publishedAt       DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  work              Work                        @relation("WorkVersions", fields: [workId], references: [id], onDelete: Restrict)
+  currentForWork    Work?                       @relation("CurrentPublishedVersion")
   volumes           Volume[]
   chapters          Chapter[]
   reviewAssignments EditorialReviewAssignment[]
 
+  @@unique([workId, versionNumber])
+  @@unique([workId, id])
   @@index([publicationStatus, publishedAt])
 }
 
 model Volume {
-  id        String   @id @default(cuid())
-  workId    String
-  title     String
-  position  Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String   @id @default(cuid())
+  workVersionId String
+  title         String
+  position      Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  work     Work      @relation(fields: [workId], references: [id], onDelete: Restrict)
-  chapters Chapter[]
+  workVersion WorkVersion @relation(fields: [workVersionId], references: [id], onDelete: Restrict)
+  chapters    Chapter[]
 
-  @@unique([id, workId])
-  @@unique([workId, position])
+  @@unique([id, workVersionId])
+  @@unique([workVersionId, position])
 }
 
 model Chapter {
-  id        String   @id @default(cuid())
-  workId    String
-  volumeId  String?
-  title     String
-  position  Int
-  content   String   @db.Text
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String   @id @default(cuid())
+  workVersionId String
+  volumeId      String?
+  title         String
+  position      Int
+  content       String   @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  work   Work    @relation(fields: [workId], references: [id], onDelete: Restrict)
-  volume Volume? @relation(fields: [volumeId, workId], references: [id, workId], onDelete: Restrict)
+  workVersion WorkVersion @relation(fields: [workVersionId], references: [id], onDelete: Restrict)
+  volume      Volume?     @relation(fields: [volumeId, workVersionId], references: [id, workVersionId], onDelete: Restrict)
 
   // Capítulos pertencentes a volumes: posição única dentro de cada volume.
-@@unique([volumeId, position], where: { volumeId: { not: null } })
-
-// Capítulos sem volume: posição única dentro da obra.
-@@unique([workId, position], where: { volumeId: null })
+  @@unique([volumeId, position], where: { volumeId: { not: null } })
+  // Capítulos sem volume: posição única dentro da obra.
+  @@unique([workVersionId, position], where: { volumeId: null })
   @@index([volumeId, position])
 }
 
 model EditorialReviewAssignment {
   id               String    @id @default(cuid())
-  workId           String
+  workVersionId    String
   reviewerId       String
   assignedByUserId String?
   reassignedFromId String?   @unique
   assignedAt       DateTime  @default(now())
   endedAt          DateTime?
 
-  work           Work                       @relation(fields: [workId], references: [id], onDelete: Restrict)
+  workVersion    WorkVersion                @relation(fields: [workVersionId], references: [id], onDelete: Restrict)
   reviewer       User                       @relation("AssignedReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
   assignedBy     User?                      @relation("AssignmentCreator", fields: [assignedByUserId], references: [id], onDelete: Restrict)
   reassignedFrom EditorialReviewAssignment? @relation("AssignmentReassignment", fields: [reassignedFromId], references: [id], onDelete: Restrict)
   reassignedTo   EditorialReviewAssignment? @relation("AssignmentReassignment")
   reviews        EditorialReview[]
 
-  @@index([workId, assignedAt])
+  @@index([workVersionId, assignedAt])
   @@index([reviewerId, endedAt])
 }
 
